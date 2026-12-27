@@ -331,6 +331,25 @@ or Determinate installations require separate handling. Fresh installs use
 minimum-free-space check. Run builds and activation between timed calculations,
 and prune old generations during maintenance.
 
+## Update an existing Home Manager profile
+
+After pushing the dotfiles changes, run the following on the controller.
+Use `--limit server_a` to update one host first.
+
+```sh
+ansible-playbook -i playbook/private/inventory.yml playbook/bootstrap.yml \
+  --tags home-manager
+```
+
+This updates the checkout and Nix settings, checks the profile, builds it and
+activates it if the generation changed. It skips the Vaults, system packages,
+Emacs checkout, signing-key import and login-shell change.
+
+For profiles with `services.rex.enable`, the playbook enables lingering for the
+login user and starts the Home Manager user service. This keeps sessions alive
+after logout. An already running Rex server keeps its sessions during updates.
+Verify access from the controller with `rex -S ssh://SSH_ALIAS ls`.
+
 ## GitHub authentication
 
 After provisioning, Ansible runs `gh auth status --active --hostname github.com`

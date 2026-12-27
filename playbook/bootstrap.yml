@@ -16,6 +16,7 @@
 
   pre_tasks:
     - name: Check the target and required settings before making changes
+      tags: [home-manager]
       ansible.builtin.assert:
         that:
           - not ansible_check_mode
@@ -45,6 +46,7 @@
 
     - name: Build Home Manager and report its size
       ansible.builtin.import_tasks: bootstrap/home-manager.yml
+      tags: [home-manager]
 
     - name: Check out Emacs configuration if missing
       ansible.builtin.git:
@@ -56,7 +58,15 @@
     - name: Import the signing subkey
       ansible.builtin.import_tasks: bootstrap/signing.yml
 
+    - name: Keep the Rex user service running after logout
+      tags: [home-manager]
+      ansible.builtin.command:
+        argv: [loginctl, enable-linger]
+        creates: "/var/lib/systemd/linger/{{ ansible_facts.user_id }}"
+      when: (bootstrap_profile_info.stdout | from_json).rex
+
     - name: Read the active Home Manager generation
+      tags: [home-manager]
       ansible.builtin.command:
         argv: [readlink, -f, "{{ bootstrap_home }}/.local/state/nix/profiles/home-manager"]
       register: bootstrap_active
@@ -64,6 +74,7 @@
       failed_when: bootstrap_active.rc not in [0, 1]
 
     - name: Activate the built profile as the login user
+      tags: [home-manager]
       ansible.builtin.command:
         argv: ["{{ bootstrap_build.stdout | trim }}/activate"]
       environment:
@@ -72,6 +83,14 @@
         PATH: "/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin"
       changed_when: true
       when: bootstrap_active.stdout | default('') != bootstrap_build.stdout | trim
+
+    - name: Start the Home Manager Rex service without interrupting existing sessions
+      tags: [home-manager]
+      ansible.builtin.systemd_service:
+        scope: user
+        name: rex.service
+        state: started
+      when: (bootstrap_profile_info.stdout | from_json).rex
 
     - name: Set the account's login shell after activation
       ansible.builtin.user:

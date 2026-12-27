@@ -40,7 +40,14 @@
       - --no-update-lock-file
       - '{{ bootstrap_checkout }}#homeConfigurations."{{ bootstrap_profile }}".config'
       - --apply
-      - 'c: { user = c.home.username; home = c.home.homeDirectory; signingKey = c.programs.git.settings.user.signingKey or ""; autoGc = c.nix.gc.automatic; }'
+      - >-
+        c: {
+          user = c.home.username;
+          home = c.home.homeDirectory;
+          signingKey = c.programs.git.settings.user.signingKey or "";
+          autoGc = c.nix.gc.automatic;
+          rex = c.services.rex.enable or false;
+        }
     expand_argument_vars: false
   environment:
     HOME: "{{ bootstrap_home }}"

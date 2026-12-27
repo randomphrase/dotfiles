@@ -71,6 +71,7 @@
         "alastair@ttbox" = home-manager.lib.homeManagerConfiguration ({
 	  modules = [
             (import ./home.nix)
+            rexServer
             {
               _module.args.slim = true;
               # Run garbage collection manually between timed calculations.
