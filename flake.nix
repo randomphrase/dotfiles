@@ -8,10 +8,24 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs, home-manager, ... }: {
+    { self, nixpkgs, home-manager, rex, ... }:
+    let
+      # Add to a Linux host's modules and run loginctl enable-linger once there.
+      rexServer = {
+        imports = [ rex.homeManagerModules.default ];
+        services.rex.enable = true;
+
+        # The fallback for outbound SSH needs Home Manager to own ~/.ssh/config.
+        programs.rex.sshGuard = false;
+      };
+    in {
       homeConfigurations = {
 	"alastair@berry" = home-manager.lib.homeManagerConfiguration ({
 	  modules = [ (import ./home.nix) ];
@@ -21,7 +35,7 @@
 	});
 
 	"alastair@thinky" = home-manager.lib.homeManagerConfiguration ({
-	  modules = [ (import ./home.nix) { _module.args.withGui = true; } ];
+	  modules = [ (import ./home.nix) rexServer { _module.args.withGui = true; } ];
 	  pkgs = import nixpkgs {
 	    system = "x86_64-linux";
 	  };
