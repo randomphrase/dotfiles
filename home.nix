@@ -197,6 +197,9 @@ in {
     # '';
   };
 
+  # Share Rex key bindings across local and remote hosts.
+  xdg.configFile."rex/init.lua".source = ./rex/init.lua;
+
   # Copy .app bundles into ~/Applications/Home Manager Apps as real
   # directories instead of store symlinks (the default from stateVersion
   # 25.11). Gives a stable path the Dock and Spotlight can use directly,
