@@ -106,10 +106,7 @@ fi
 # src dir). Must precede compinit, which oh-my-zsh runs below.
 fpath+=~/.zsh/completions
 
-# Setup emacs as the editor of choice
-# TODO: use omz emacs plugin instead?
-export EDITOR=emacsclient
-export ALTERNATE_EDITOR=emacs
+# Editor environment is set in .zshenv for non-interactive commands too.
 alias e='emacsclient'
 
 # just save everything
