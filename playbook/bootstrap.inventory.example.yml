@@ -25,6 +25,8 @@ bootstrap:
 
     server_b:
       ansible_host: YOUR_SECOND_SSH_ALIAS
+      # Allow this profile's scheduled Nix cleanup on a quota-limited host.
+      # bootstrap_allow_automatic_gc: true
       # Optional override if this differs from the login selected by SSH.
       # ansible_user: YOUR_OTHER_USERNAME
       bootstrap_profile: YOUR_OTHER_USERNAME@SECOND_PROFILE

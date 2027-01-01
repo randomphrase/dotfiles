@@ -54,20 +54,35 @@
   register: bootstrap_profile_info
   changed_when: false
 
-- name: Require a matching account, signing identity and manual cleanup
+- name: Match the Home Manager profile to the login account
   ansible.builtin.assert:
     that:
       - (bootstrap_profile_info.stdout | from_json).user == ansible_facts.user_id
       - (bootstrap_profile_info.stdout | from_json).home == bootstrap_home
+    fail_msg: >-
+      {{ bootstrap_profile }} must use the remote login {{ ansible_facts.user_id }}
+      and home directory {{ bootstrap_home }}.
+
+- name: Check the profile's Git signing key against the inventory
+  ansible.builtin.assert:
+    that:
       - >-
         (bootstrap_profile_info.stdout | from_json).signingKey in
         [bootstrap_primary_fingerprint, bootstrap_subkey_fingerprint,
          bootstrap_subkey_fingerprint + '!']
+    fail_msg: >-
+      The Git signing key in {{ bootstrap_profile }} does not match the inventory.
+      Prefer the exact signing subkey fingerprint followed by !.
+
+- name: Require manual Nix cleanup unless this host allows automatic collection
+  when: not (bootstrap_allow_automatic_gc | default(false) | bool)
+  ansible.builtin.assert:
+    that:
       - not (bootstrap_profile_info.stdout | from_json).autoGc
     fail_msg: >-
-      The profile must match this login and its signing key. Prefer the exact
-      subkey fingerprint followed by !. Disable nix.gc.automatic so cleanup
-      cannot start during a timed calculation.
+      {{ bootstrap_profile }} enables nix.gc.automatic. Disable it for timed
+      calculations or set bootstrap_allow_automatic_gc to true in this host's
+      inventory entry to allow scheduled cleanup.
 
 - name: Build the locked Home Manager profile
   ansible.builtin.command:

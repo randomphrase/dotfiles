@@ -48,6 +48,7 @@ example, one host can select a different `bootstrap_revision` for a staged updat
 | `bootstrap_emacs_repo` | Emacs configuration Git URL, cloned into `~/.emacs.d` before activation | Shared |
 | `bootstrap_revision` | Optional branch, tag or commit to check out; defaults to `HEAD` | Shared, with overrides for staged updates |
 | `bootstrap_profile` | Exact key under the flake's `homeConfigurations` | Per host |
+| `bootstrap_allow_automatic_gc` | Allow a profile with automatic Nix garbage collection (defaults to `false`) | Per host |
 | `bootstrap_primary_fingerprint` | Full fingerprint of the primary GPG key | Shared |
 | `bootstrap_subkey_fingerprint` | Full fingerprint of the signing subkey | Shared, or per host |
 | `bootstrap_signing_vault_file` | Encrypted signing-only bundle's path on the controller | Shared, or per host |
@@ -105,10 +106,15 @@ its entries were preserved locally as comments in the private inventory. They
 are inactive until explicitly configured. Earlier Git history still contains
 the old inventory.
 
-The profile must already exist in the selected revision, match the remote username
-and home directory, and have `nix.gc.automatic = false`. Its
-`programs.git.settings.user.signingKey` should be the intended signing subkey's
-full fingerprint followed by `!`, which forces Git to select that subkey.
+The profile must already exist in the selected revision and match the remote
+username and home directory. By default, the playbook requires
+`nix.gc.automatic = false` to keep cleanup from interrupting timed calculations.
+For hosts that need scheduled cleanup, set `bootstrap_allow_automatic_gc: true`
+under that host in the inventory. This allows the schedule defined by the
+profile and leaves the Nix settings unchanged.
+
+Set `programs.git.settings.user.signingKey` to the intended signing subkey's
+full fingerprint followed by `!` to force Git to select that subkey.
 The primary fingerprint is also accepted for existing configurations, but then
 GPG selects an available signing subkey. Keep `commit.gpgSign = true` and use
 OpenPGP signing. The profile should not manage `~/.config/nix/nix.conf`, which
